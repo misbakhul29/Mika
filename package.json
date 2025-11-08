@@ -1,0 +1,23 @@
+{
+  "name": "mika-chatbot",
+  "version": "1.0.0",
+  "description": "Platform chatbot AI lengkap dengan Gemini GenAI",
+  "private": true,
+  "scripts": {
+    "install:all": "cd server && npm install && cd ../backoffice && npm install && cd ../widget && npm install",
+    "dev:server": "cd server && npm run dev",
+    "dev:backoffice": "cd backoffice && npm run dev",
+    "dev:widget": "cd widget && npm run dev",
+    "build:backoffice": "cd backoffice && npm run build",
+    "build:widget": "cd widget && npm run build",
+    "start:server": "cd server && npm start"
+  },
+  "keywords": [
+    "chatbot",
+    "ai",
+    "gemini",
+    "chat-widget"
+  ],
+  "author": "",
+  "license": "MIT"
+}
