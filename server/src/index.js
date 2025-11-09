@@ -15,6 +15,7 @@ const botRoutes = require('./routes/bot.routes');
 const chatRoutes = require('./routes/chat.routes');
 const settingsRoutes = require('./routes/settings.routes');
 const analyticsRoutes = require('./routes/analytics.routes');
+const workspaceRoutes = require('./routes/workspace.routes');
 
 // Initialize Express app
 const app = express();
@@ -70,6 +71,7 @@ app.use('/api/bots', botRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/workspaces', workspaceRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

@@ -1,18 +1,33 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useBotStore } from '../store/botStore'
+import workspaceStore from '../store/workspaceStore'
 import { Plus, Bot, Settings, Trash2, Eye, Copy } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 export default function Bots() {
   const { bots, fetchBots, deleteBot, loading } = useBotStore()
+  const { currentWorkspace, hasPermission } = workspaceStore()
   const [showCreateModal, setShowCreateModal] = useState(false)
+  const lastWorkspaceId = useRef(null)
+
+  const canCreateBots = hasPermission('canCreateBots')
+  const canDeleteBots = hasPermission('canDeleteBots')
 
   useEffect(() => {
-    fetchBots()
-  }, [])
+    // Prevent double fetch in React StrictMode
+    if (currentWorkspace && currentWorkspace._id !== lastWorkspaceId.current) {
+      lastWorkspaceId.current = currentWorkspace._id
+      fetchBots(currentWorkspace._id)
+    }
+  }, [currentWorkspace])
 
   const handleDelete = async (id, name) => {
+    if (!canDeleteBots) {
+      toast.error('You do not have permission to delete bots')
+      return
+    }
+
     if (window.confirm(`Are you sure you want to delete "${name}"?`)) {
       try {
         await deleteBot(id)
@@ -23,20 +38,31 @@ export default function Bots() {
     }
   }
 
+  if (!currentWorkspace) {
+    return (
+      <div className="card text-center py-12">
+        <h3 className="text-xl font-semibold text-gray-900 mb-2">No workspace selected</h3>
+        <p className="text-gray-600">Please select or create a workspace to manage bots</p>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Bots</h1>
-          <p className="text-gray-600 mt-1">Manage your chatbots</p>
+          <p className="text-gray-600 mt-1">Manage your chatbots in {currentWorkspace.name}</p>
         </div>
-        <button
-          onClick={() => setShowCreateModal(true)}
-          className="btn btn-primary flex items-center gap-2"
-        >
-          <Plus className="w-5 h-5" />
-          Create New Bot
-        </button>
+        {canCreateBots && (
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="btn btn-primary flex items-center gap-2"
+          >
+            <Plus className="w-5 h-5" />
+            Create New Bot
+          </button>
+        )}
       </div>
 
       {loading ? (
@@ -119,6 +145,7 @@ export default function Bots() {
 
 function CreateBotModal({ onClose }) {
   const { createBot } = useBotStore()
+  const { currentWorkspace } = workspaceStore()
   const [loading, setLoading] = useState(false)
   const [formData, setFormData] = useState({
     name: '',
@@ -130,7 +157,10 @@ function CreateBotModal({ onClose }) {
     setLoading(true)
 
     try {
-      await createBot(formData)
+      await createBot({
+        ...formData,
+        workspaceId: currentWorkspace._id
+      })
       toast.success('Bot created successfully!')
       onClose()
     } catch (error) {

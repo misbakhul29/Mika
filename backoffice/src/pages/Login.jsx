@@ -20,7 +20,7 @@ export default function Login() {
     try {
       await login(formData.email, formData.password)
       toast.success('Login successful!')
-      navigate('/dashboard')
+      navigate('/workspaces')
     } catch (error) {
       toast.error(error.response?.data?.message || 'Login failed')
     } finally {

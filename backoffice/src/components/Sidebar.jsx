@@ -1,14 +1,16 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useParams } from 'react-router-dom'
 import { LayoutDashboard, Bot, BarChart3, Settings, LogOut } from 'lucide-react'
 import { useAuthStore } from '../store/authStore'
+import WorkspaceSelector from './WorkspaceSelector'
 import clsx from 'clsx'
 
 export default function Sidebar() {
   const { logout, user } = useAuthStore()
+  const { workspaceId } = useParams()
 
   const navigation = [
-    { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { name: 'Bots', href: '/bots', icon: Bot },
+    { name: 'Dashboard', href: `/${workspaceId}/dashboard`, icon: LayoutDashboard },
+    { name: 'Bots', href: `/${workspaceId}/bots`, icon: Bot },
   ]
 
   return (
@@ -16,6 +18,11 @@ export default function Sidebar() {
       <div className="p-6 border-b border-gray-200">
         <h1 className="text-2xl font-bold text-primary-600">Mika Chatbot</h1>
         <p className="text-sm text-gray-500 mt-1">Admin Dashboard</p>
+      </div>
+
+      {/* Workspace Selector */}
+      <div className="border-b border-gray-200 py-4">
+        <WorkspaceSelector />
       </div>
 
       <nav className="flex-1 p-4 space-y-1">

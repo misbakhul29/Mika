@@ -1,16 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useBotStore } from '../store/botStore'
 import { ArrowLeft, Copy, Settings, BarChart3, RefreshCw } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 export default function BotDetail() {
-  const { id } = useParams()
+  const { id, workspaceId } = useParams()
   const { currentBot, fetchBot, regenerateApiKey, loading } = useBotStore()
   const [regenerating, setRegenerating] = useState(false)
+  const lastBotId = useRef(null)
 
   useEffect(() => {
-    fetchBot(id)
+    // Prevent double fetch in React StrictMode
+    if (id && id !== lastBotId.current) {
+      lastBotId.current = id
+      fetchBot(id)
+    }
   }, [id])
 
   const handleCopyApiKey = () => {
@@ -52,7 +57,7 @@ export default function BotDetail() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Link to="/bots" className="btn btn-secondary">
+          <Link to={`/${workspaceId}/bots`} className="btn btn-secondary">
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
@@ -61,11 +66,11 @@ export default function BotDetail() {
           </div>
         </div>
         <div className="flex gap-3">
-          <Link to={`/bots/${id}/analytics`} className="btn btn-secondary flex items-center gap-2">
+          <Link to={`/${workspaceId}/bots/${id}/analytics`} className="btn btn-secondary flex items-center gap-2">
             <BarChart3 className="w-5 h-5" />
             Analytics
           </Link>
-          <Link to={`/bots/${id}/settings`} className="btn btn-primary flex items-center gap-2">
+          <Link to={`/${workspaceId}/bots/${id}/settings`} className="btn btn-primary flex items-center gap-2">
             <Settings className="w-5 h-5" />
             Settings
           </Link>

@@ -22,7 +22,7 @@ export default function Register() {
     try {
       await register(formData)
       toast.success('Registration successful!')
-      navigate('/dashboard')
+      navigate('/workspaces')
     } catch (error) {
       toast.error(error.response?.data?.message || 'Registration failed')
     } finally {

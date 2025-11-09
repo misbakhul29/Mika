@@ -7,10 +7,13 @@ export const useBotStore = create((set, get) => ({
   loading: false,
   error: null,
 
-  fetchBots: async () => {
+  fetchBots: async (workspaceId) => {
     set({ loading: true, error: null })
     try {
-      const response = await api.get('/bots')
+      if (!workspaceId) {
+        throw new Error('Workspace ID is required');
+      }
+      const response = await api.get(`/bots?workspaceId=${workspaceId}`)
       set({ bots: response.data.data, loading: false })
     } catch (error) {
       set({ error: error.response?.data?.message || 'Failed to fetch bots', loading: false })

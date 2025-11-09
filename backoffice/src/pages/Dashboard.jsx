@@ -1,12 +1,18 @@
-import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import { useBotStore } from '../store/botStore'
 import { Bot, MessageSquare, Activity, Plus } from 'lucide-react'
 
 export default function Dashboard() {
   const { bots, fetchBots } = useBotStore()
+  const { workspaceId } = useParams()
+  const hasFetched = useRef(false)
 
   useEffect(() => {
+    // Prevent double fetch in React StrictMode
+    if (hasFetched.current) return
+    hasFetched.current = true
+    
     fetchBots()
   }, [])
 
@@ -26,7 +32,7 @@ export default function Dashboard() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-        <Link to="/bots" className="btn btn-primary flex items-center gap-2">
+        <Link to={`/${workspaceId}/bots`} className="btn btn-primary flex items-center gap-2">
           <Plus className="w-5 h-5" />
           Create Bot
         </Link>
@@ -55,7 +61,7 @@ export default function Dashboard() {
             <Bot className="w-12 h-12 text-gray-400 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-gray-900 mb-2">No bots yet</h3>
             <p className="text-gray-600 mb-4">Get started by creating your first chatbot</p>
-            <Link to="/bots" className="btn btn-primary">
+            <Link to={`/${workspaceId}/bots`} className="btn btn-primary">
               Create Your First Bot
             </Link>
           </div>

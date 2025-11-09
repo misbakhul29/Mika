@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useBotStore } from '../store/botStore'
 import api from '../lib/api'
@@ -6,15 +6,20 @@ import { ArrowLeft, MessageSquare, Users, TrendingUp } from 'lucide-react'
 import { format } from 'date-fns'
 
 export default function Analytics() {
-  const { id } = useParams()
+  const { id, workspaceId } = useParams()
   const { currentBot, fetchBot } = useBotStore()
   const [analytics, setAnalytics] = useState(null)
   const [conversations, setConversations] = useState([])
   const [loading, setLoading] = useState(true)
+  const lastBotId = useRef(null)
 
   useEffect(() => {
-    fetchBot(id)
-    fetchAnalytics()
+    // Prevent double fetch in React StrictMode
+    if (id && id !== lastBotId.current) {
+      lastBotId.current = id
+      fetchBot(id)
+      fetchAnalytics()
+    }
   }, [id])
 
   const fetchAnalytics = async () => {
@@ -67,7 +72,7 @@ export default function Analytics() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Link to={`/bots/${id}`} className="btn btn-secondary">
+        <Link to={`/${workspaceId}/bots/${id}`} className="btn btn-secondary">
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>

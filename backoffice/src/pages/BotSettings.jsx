@@ -1,18 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useBotStore } from '../store/botStore'
 import { ArrowLeft, Save } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 export default function BotSettings() {
-  const { id } = useParams()
+  const { id, workspaceId } = useParams()
   const navigate = useNavigate()
   const { currentBot, fetchBot, updateBot, loading } = useBotStore()
   const [saving, setSaving] = useState(false)
   const [formData, setFormData] = useState(null)
+  const lastBotId = useRef(null)
 
   useEffect(() => {
-    fetchBot(id)
+    // Prevent double fetch in React StrictMode
+    if (id && id !== lastBotId.current) {
+      lastBotId.current = id
+      fetchBot(id)
+    }
   }, [id])
 
   useEffect(() => {
@@ -58,7 +63,7 @@ export default function BotSettings() {
       }
       await updateBot(id, updateData)
       toast.success('Settings saved successfully!')
-      navigate(`/bots/${id}`)
+      navigate(`/${workspaceId}/bots/${id}`)
     } catch (error) {
       toast.error('Failed to save settings')
     } finally {
@@ -74,7 +79,7 @@ export default function BotSettings() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Link to={`/bots/${id}`} className="btn btn-secondary">
+          <Link to={`/${workspaceId}/bots/${id}`} className="btn btn-secondary">
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
@@ -347,7 +352,7 @@ export default function BotSettings() {
         </div>
 
         <div className="flex justify-end gap-3">
-          <Link to={`/bots/${id}`} className="btn btn-secondary">
+          <Link to={`/${workspaceId}/bots/${id}`} className="btn btn-secondary">
             Cancel
           </Link>
           <button
